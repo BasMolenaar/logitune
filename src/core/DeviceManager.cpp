@@ -505,10 +505,10 @@ void DeviceManager::enumerateAndSetup()
                                      hidpp::features::DeviceName::kFnGetNameLength);
         if (resp.has_value()) {
             int nameLen = hidpp::features::DeviceName::parseNameLength(*resp);
-            for (int offset = 0; offset < nameLen; offset += 13) {
-                // HID++ name chunk params: [offset_hi, offset_lo]
-                uint8_t params[2] = {
-                    static_cast<uint8_t>((offset >> 8) & 0xFF),
+            constexpr int kNameChunkSize = 16;
+            for (int offset = 0; offset < nameLen; offset += kNameChunkSize) {
+                // DeviceName/GetName uses a 1-byte character offset.
+                uint8_t params[1] = {
                     static_cast<uint8_t>(offset & 0xFF)
                 };
                 auto chunkResp = m_features->call(m_transport.get(), m_deviceIndex,
